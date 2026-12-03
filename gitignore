@@ -1,0 +1,21 @@
+# secrets - NEVER commit these
+.env
+*.env
+!.env.example
+
+# python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# local data and dumps (the dataset is on Kaggle, the database is on Railway)
+*.csv
+*.dump
+ev_charging_dump.sql
