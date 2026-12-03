@@ -7,7 +7,7 @@ Cyprus International University
 
 | Student number | Name | Responsibility |
 |---|---|---|
-| | | Database (schema, data, queries, stored programs) |
+|22322973 |Mohamed Abdalrahman | Database (schema, data, queries, stored programs) |
 | | | |
 | | | |
 | | | |
