@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Tariffs{% endblock %}
+{% block content %}
+<h2 class="mb-3">Tariffs</h2>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <h5>{{ 'Edit tariff #' ~ edit[0] if edit else 'Add tariff' }}</h5>
+    <form method="POST"
+          action="{{ url_for('tariffs.update_tariff', tariff_id=edit[0]) if edit else url_for('tariffs.add_tariff') }}"
+          class="row g-2">
+      <div class="col-md-4">
+        <label class="form-label">Name</label>
+        <input type="text" name="name" class="form-control"
+               value="{{ edit[1] if edit else '' }}" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Price per kWh</label>
+        <input type="number" step="0.0001" min="0" name="price_per_kwh" class="form-control"
+               value="{{ edit[2] if edit else '' }}" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Valid from</label>
+        <input type="date" name="valid_from" class="form-control"
+               value="{{ edit[3] if edit else '' }}" required>
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <button class="btn btn-success me-2">{{ 'Save' if edit else 'Add' }}</button>
+        {% if edit %}<a href="/tariffs" class="btn btn-secondary">Cancel</a>{% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+
+<table class="table table-striped bg-white">
+  <thead>
+    <tr><th>ID</th><th>Name</th><th>Price per kWh</th><th>Valid from</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for t in tariffs %}
+    <tr>
+      <td>{{ t[0] }}</td>
+      <td>{{ t[1] }}</td>
+      <td>{{ t[2] }}</td>
+      <td>{{ t[3] }}</td>
+      <td class="text-end">
+        <a href="/tariffs/{{ t[0] }}/edit" class="btn btn-sm btn-primary">Edit</a>
+        <form method="POST" action="/tariffs/{{ t[0] }}/delete" class="d-inline"
+              onsubmit="return confirm('Delete this tariff?');">
+          <button class="btn btn-sm btn-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

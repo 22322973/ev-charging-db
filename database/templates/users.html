@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<h2 class="mb-3">Users</h2>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <h5>{{ 'Edit user #' ~ edit[0] if edit else 'Add user' }}</h5>
+    <form method="POST"
+          action="{{ url_for('users.update_user', user_id=edit[0]) if edit else url_for('users.add_user') }}"
+          class="row g-2">
+      <div class="col-md-3">
+        <label class="form-label">Name</label>
+        <input type="text" name="name" class="form-control"
+               value="{{ edit[2] if edit else '' }}" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Username</label>
+        <input type="text" name="username" class="form-control"
+               value="{{ edit[1] if edit else '' }}" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">{{ 'New password (leave blank to keep)' if edit else 'Password' }}</label>
+        <input type="password" name="password" class="form-control"
+               {% if not edit %}required{% endif %}>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Role</label>
+        <select name="role_id" class="form-select" required>
+          {% for r in roles %}
+          <option value="{{ r[0] }}" {% if edit and edit[3] == r[0] %}selected{% endif %}>{{ r[1] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" name="is_active" id="is_active"
+                 {% if not edit or edit[4] == 1 %}checked{% endif %}>
+          <label class="form-check-label" for="is_active">Active</label>
+        </div>
+      </div>
+      <div class="col-12">
+        <button class="btn btn-success me-2">{{ 'Save' if edit else 'Add' }}</button>
+        {% if edit %}<a href="/users" class="btn btn-secondary">Cancel</a>{% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+
+<table class="table table-striped bg-white">
+  <thead>
+    <tr><th>ID</th><th>Name</th><th>Username</th><th>Role</th><th>Status</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for u in users %}
+    <tr>
+      <td>{{ u[0] }}</td>
+      <td>{{ u[2] }}</td>
+      <td>{{ u[1] }}</td>
+      <td>{{ u[3] }}</td>
+      <td>{{ 'Active' if u[4] == 1 else 'Inactive' }}</td>
+      <td class="text-end">
+        <a href="/users/{{ u[0] }}/edit" class="btn btn-sm btn-primary">Edit</a>
+        <form method="POST" action="/users/{{ u[0] }}/delete" class="d-inline"
+              onsubmit="return confirm('Delete this user?');">
+          <button class="btn btn-sm btn-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

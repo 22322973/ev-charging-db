@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Chargers{% endblock %}
+{% block content %}
+<h2 class="mb-3">Chargers</h2>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <h5>{{ 'Edit charger #' ~ edit[0] if edit else 'Add charger' }}</h5>
+    <form method="POST"
+          action="{{ url_for('chargers.update_charger', charger_id=edit[0]) if edit else url_for('chargers.add_charger') }}"
+          class="row g-2">
+      <div class="col-md-3">
+        <label class="form-label">Garage</label>
+        <select name="garage_id" class="form-select" required>
+          {% for g in garages %}
+          <option value="{{ g[0] }}" {% if edit and edit[1] == g[0] %}selected{% endif %}>{{ g[1] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Type</label>
+        <select name="charger_type" class="form-select" required>
+          {% for t in types %}
+          <option {% if edit and edit[2] == t %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Power (kW)</label>
+        <input type="number" step="0.01" min="0.01" name="power_kw" class="form-control"
+               value="{{ edit[3] if edit else '' }}" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Status</label>
+        <select name="status" class="form-select" required>
+          {% for s in statuses %}
+          <option {% if edit and edit[4] == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <button class="btn btn-success me-2">{{ 'Save' if edit else 'Add' }}</button>
+        {% if edit %}<a href="/chargers" class="btn btn-secondary">Cancel</a>{% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+
+<table class="table table-striped bg-white">
+  <thead>
+    <tr><th>ID</th><th>Garage</th><th>Type</th><th>Power (kW)</th><th>Status</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for c in chargers %}
+    <tr>
+      <td>{{ c[0] }}</td>
+      <td>{{ c[1] }}</td>
+      <td>{{ c[2] }}</td>
+      <td>{{ c[3] }}</td>
+      <td>{{ c[4] }}</td>
+      <td class="text-end">
+        <a href="/chargers/{{ c[0] }}/edit" class="btn btn-sm btn-primary">Edit</a>
+        <form method="POST" action="/chargers/{{ c[0] }}/delete" class="d-inline"
+              onsubmit="return confirm('Delete this charger?');">
+          <button class="btn btn-sm btn-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

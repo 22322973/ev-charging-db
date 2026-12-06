@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Garages{% endblock %}
+{% block content %}
+<h2 class="mb-3">Garages</h2>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <h5>{{ 'Edit garage #' ~ edit[0] if edit else 'Add garage' }}</h5>
+    <form method="POST"
+          action="{{ url_for('garages.update_garage', garage_id=edit[0]) if edit else url_for('garages.add_garage') }}"
+          class="row g-2">
+      <div class="col-md-3">
+        <label class="form-label">Name</label>
+        <input type="text" name="name" class="form-control"
+               value="{{ edit[1] if edit else '' }}" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">City</label>
+        <input type="text" name="city" class="form-control"
+               value="{{ edit[2] if edit else '' }}" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Address</label>
+        <input type="text" name="address" class="form-control"
+               value="{{ edit[3] if edit else '' }}" required>
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <button class="btn btn-success me-2">{{ 'Save' if edit else 'Add' }}</button>
+        {% if edit %}<a href="/garages" class="btn btn-secondary">Cancel</a>{% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+
+<table class="table table-striped bg-white">
+  <thead>
+    <tr><th>ID</th><th>Name</th><th>City</th><th>Address</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for g in garages %}
+    <tr>
+      <td>{{ g[0] }}</td>
+      <td>{{ g[1] }}</td>
+      <td>{{ g[2] }}</td>
+      <td>{{ g[3] }}</td>
+      <td class="text-end">
+        <a href="/garages/{{ g[0] }}/edit" class="btn btn-sm btn-primary">Edit</a>
+        <form method="POST" action="/garages/{{ g[0] }}/delete" class="d-inline"
+              onsubmit="return confirm('Delete this garage?');">
+          <button class="btn btn-sm btn-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

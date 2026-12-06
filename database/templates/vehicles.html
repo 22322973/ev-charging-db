@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Vehicles{% endblock %}
+{% block content %}
+<h2 class="mb-3">Vehicles</h2>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <h5>{{ 'Edit vehicle #' ~ edit[0] if edit else 'Add vehicle' }}</h5>
+    <form method="POST"
+          action="{{ url_for('vehicles.update_vehicle', vehicle_id=edit[0]) if edit else url_for('vehicles.add_vehicle') }}"
+          class="row g-2">
+      <div class="col-md-3">
+        <label class="form-label">Owner</label>
+        <select name="user_id" class="form-select" required>
+          {% for o in owners %}
+          <option value="{{ o[0] }}" {% if edit and edit[1] == o[0] %}selected{% endif %}>{{ o[1] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Model</label>
+        <input type="text" name="model" class="form-control"
+               value="{{ edit[2] if edit else '' }}" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Battery (kWh)</label>
+        <input type="number" step="0.01" min="0.01" name="battery_kwh" class="form-control"
+               value="{{ edit[3] if edit else '' }}" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Plate number</label>
+        <input type="text" name="plate_number" class="form-control"
+               value="{{ edit[4] if edit else '' }}" required>
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <button class="btn btn-success me-2">{{ 'Save' if edit else 'Add' }}</button>
+        {% if edit %}<a href="/vehicles" class="btn btn-secondary">Cancel</a>{% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+
+<table class="table table-striped bg-white">
+  <thead>
+    <tr><th>ID</th><th>Owner</th><th>Model</th><th>Battery (kWh)</th><th>Plate</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for v in vehicles %}
+    <tr>
+      <td>{{ v[0] }}</td>
+      <td>{{ v[1] }}</td>
+      <td>{{ v[2] }}</td>
+      <td>{{ v[3] }}</td>
+      <td>{{ v[4] }}</td>
+      <td class="text-end">
+        <a href="/vehicles/{{ v[0] }}/edit" class="btn btn-sm btn-primary">Edit</a>
+        <form method="POST" action="/vehicles/{{ v[0] }}/delete" class="d-inline"
+              onsubmit="return confirm('Delete this vehicle?');">
+          <button class="btn btn-sm btn-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Sessions{% endblock %}
+{% block content %}
+<h2 class="mb-3">Charging sessions and payments</h2>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <h5>Add session</h5>
+    <form method="POST" action="/sessions/add" class="row g-2">
+      <div class="col-md-3">
+        <label class="form-label">Customer</label>
+        <select name="username" class="form-select" required>
+          {% for c in customers %}
+          <option value="{{ c[0] }}">{{ c[1] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Vehicle (must belong to the customer)</label>
+        <select name="plate_number" class="form-select" required>
+          {% for v in vehicles %}
+          <option value="{{ v[0] }}">{{ v[1] }} - {{ v[0] }} ({{ v[2] }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Charger</label>
+        <select name="charger_id" class="form-select" required>
+          {% for c in chargers %}
+          <option value="{{ c[0] }}">#{{ c[0] }} {{ c[1] }} - {{ c[2] }} ({{ c[3] }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Energy (kWh)</label>
+        <input type="number" step="0.01" min="0" name="energy_kwh" class="form-control" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Start</label>
+        <input type="datetime-local" name="start_time" class="form-control" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">End</label>
+        <input type="datetime-local" name="end_time" class="form-control" required>
+      </div>
+      <div class="col-md-3 d-flex align-items-end">
+        <button class="btn btn-success">Add</button>
+      </div>
+    </form>
+    <p class="text-muted mt-2 mb-0">Duration, tariff, cost and the pending payment are filled in automatically by triggers.</p>
+  </div>
+</div>
+
+<div class="table-responsive">
+<table class="table table-striped bg-white align-middle">
+  <thead>
+    <tr><th>ID</th><th>Customer</th><th>Garage</th><th>Charger</th><th>Start</th>
+        <th>Hours</th><th>kWh</th><th>Cost</th><th>Payment</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+    {% for s in sessions %}
+    <tr>
+      <td>{{ s[0] }}</td>
+      <td>{{ s[1] }}</td>
+      <td>{{ s[2] }}</td>
+      <td>{{ s[3] }}</td>
+      <td>{{ s[4] }}</td>
+      <td>{{ s[5] }}</td>
+      <td>{{ s[6] }}</td>
+      <td>{{ s[7] }}</td>
+      <td>
+        {% if s[8] == 'paid' %}
+          <span class="badge bg-success">paid</span>
+        {% else %}
+          <span class="badge bg-warning text-dark">{{ s[8] }}</span>
+        {% endif %}
+      </td>
+      <td>
+        <form method="POST" action="/sessions/{{ s[0] }}/energy" class="d-inline-flex mb-1">
+          <input type="number" step="0.01" min="0" name="energy_kwh" value="{{ s[6] }}"
+                 class="form-control form-control-sm" style="width:80px" required>
+          <button class="btn btn-sm btn-primary ms-1">Update kWh</button>
+        </form>
+        {% if s[8] != 'paid' %}
+        <form method="POST" action="/sessions/{{ s[0] }}/pay" class="d-inline-flex mb-1">
+          <select name="method" class="form-select form-select-sm" style="width:100px">
+            {% for m in methods %}<option>{{ m }}</option>{% endfor %}
+          </select>
+          <button class="btn btn-sm btn-success ms-1">Pay</button>
+        </form>
+        {% endif %}
+        <form method="POST" action="/sessions/{{ s[0] }}/delete" class="d-inline"
+              onsubmit="return confirm('Delete this session and its payment?');">
+          <button class="btn btn-sm btn-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

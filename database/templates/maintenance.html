@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Maintenance{% endblock %}
+{% block content %}
+<h2 class="mb-3">Maintenance</h2>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <h5>{{ 'Edit record #' ~ edit[0] if edit else 'Report a problem' }}</h5>
+    <form method="POST"
+          action="{{ url_for('maintenance.update_maintenance', mid=edit[0]) if edit else url_for('maintenance.add_maintenance') }}"
+          class="row g-2">
+      <div class="col-md-3">
+        <label class="form-label">Charger</label>
+        <select name="charger_id" class="form-select" required>
+          {% for c in chargers %}
+          <option value="{{ c[0] }}" {% if edit and edit[1] == c[0] %}selected{% endif %}>#{{ c[0] }} {{ c[1] }} - {{ c[2] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Issue</label>
+        <input type="text" name="issue" class="form-control"
+               value="{{ edit[2] if edit else '' }}" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Reported on</label>
+        <input type="date" name="reported_on" class="form-control"
+               value="{{ edit[3] if edit else '' }}" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Resolved on</label>
+        <input type="date" name="resolved_on" class="form-control"
+               value="{{ edit[4] if edit else '' }}">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Cost</label>
+        <input type="number" step="0.01" min="0" name="cost" class="form-control"
+               value="{{ edit[5] if edit else '' }}">
+      </div>
+      <div class="col-12">
+        <button class="btn btn-success me-2">{{ 'Save' if edit else 'Add' }}</button>
+        {% if edit %}<a href="/maintenance" class="btn btn-secondary">Cancel</a>{% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+
+<table class="table table-striped bg-white">
+  <thead>
+    <tr><th>ID</th><th>Charger</th><th>Garage</th><th>Issue</th><th>Reported</th><th>Resolved</th><th>Cost</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for m in records %}
+    <tr>
+      <td>{{ m[0] }}</td>
+      <td>#{{ m[1] }} {{ m[2] }}</td>
+      <td>{{ m[3] }}</td>
+      <td>{{ m[4] }}</td>
+      <td>{{ m[5] }}</td>
+      <td>{{ m[6] if m[6] else 'Open' }}</td>
+      <td>{{ m[7] if m[7] is not none else '' }}</td>
+      <td class="text-end">
+        <a href="/maintenance/{{ m[0] }}/edit" class="btn btn-sm btn-primary">Edit</a>
+        <form method="POST" action="/maintenance/{{ m[0] }}/delete" class="d-inline"
+              onsubmit="return confirm('Delete this record?');">
+          <button class="btn btn-sm btn-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
