@@ -8,7 +8,7 @@ Cyprus International University
 | Student number | Name | Responsibility |
 |---|---|---|
 |22322973 |Mohamed Abdalrahman | Database (schema, data, queries, stored programs) |
-| | | |
+|22306602 |Mohammed Essam      |  backend  |(PLSQL, website, database, sql files) 
 | | | |
 | | | |
 | | | |
