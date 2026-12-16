@@ -1,0 +1,15 @@
+digraph Architecture {
+  graph [rankdir=LR, bgcolor="#f4f8f8", pad=0.38, nodesep=0.63, ranksep=0.7,
+    label=<<FONT POINT-SIZE="19"><B>EV Charging application architecture</B></FONT>>, labelloc=t, fontname="Arial"];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=12, color="#b1d1c6", fillcolor="white", fontcolor="#132a35", margin="0.22,0.12"];
+  edge [fontname="Arial", fontsize=10, fontcolor="#315a4c", color="#447c6c"];
+  browser [label="Browser\nBootstrap · Jinja HTML · Chart.js"];
+  wsgi [label="WSGI\nWaitress locally · Gunicorn on Railway"];
+  flask [label="Flask blueprints\nAuthentication, CSRF, roles and ownership", fillcolor="#dcf4ea"];
+  db [label="PyMySQL\nBound parameters · Transactions"];
+  mysql [label="MySQL 8.4\nTables · Views · Procedures · Triggers", fillcolor="#163d47", fontcolor="white"];
+  browser -> wsgi [label="HTTP / HTTPS"];
+  wsgi -> flask [label="Request"];
+  flask -> db [label="SQL access"];
+  db -> mysql [label="MySQL protocol"];
+}

@@ -1,9 +1,10 @@
 -- =====================================================
 -- Tests for the stored programs (screenshot each result for the report)
--- Run AFTER ev_charging_final.sql and person2_import_and_data.sql.
+-- Legacy demonstration for disposable imports only. Run the current
+-- scripts/local_db_evidence.py to collect verified outputs using local fixtures.
 -- Cleans up after itself at the end.
 -- =====================================================
-USE ev_charging;
+USE ev_charging_local;
 
 -- test data: first customer, one of their vehicles, first available charger
 SET @uid = (SELECT user_id FROM users

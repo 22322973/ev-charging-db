@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "ui.html" import icon, flashes %}
+{% block title %}Sign in{% endblock %}
+{% block anonymous %}
+<div class="login-layout">
+  <section class="login-visual">
+    <a class="brand" href="{{ url_for('home') }}">
+      <span class="brand-icon">{{ icon('zap') }}</span><span>EV Charging<small>Management System</small></span>
+    </a>
+    <div class="login-visual-copy">
+      <h2>Manage residential EV charging</h2>
+      <p>Monitor chargers, review charging activity and keep track of payments and maintenance.</p>
+    </div>
+  </section>
+  <section class="login-workspace">
+    <div class="login-card">
+      <div class="login-glyph">{{ icon('zap') }}</div>
+      <h1>Sign in</h1>
+      <p class="muted">Use your EV Charging account to continue.</p>
+      {% if config.APP_READ_ONLY %}
+      <div class="notice" role="status">{{ icon('shield') }} <span>Read-only review</span></div>
+      {% endif %}
+      {{ flashes() }}
+      <form method="post" class="login-form" action="{{ url_for('login') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field">
+          <label class="form-label" for="username">Username</label>
+          <input class="form-control" name="username" id="username" required maxlength="50" autocomplete="username">
+        </div>
+        <div class="field">
+          <label class="form-label" for="password">Password</label>
+          <input class="form-control" type="password" name="password" id="password" maxlength="256" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary login-submit">Sign in {{ icon('arrow-up-right') }}</button>
+      </form>
+      <footer class="login-footer">Cyprus International University <span aria-hidden="true">·</span> CMPE344</footer>
+    </div>
+  </section>
+</div>
+{% endblock %}

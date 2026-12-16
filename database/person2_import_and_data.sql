@@ -1,11 +1,12 @@
 -- =====================================================
 -- PERSON 2: data import, data generation, DML, extra queries (MySQL 8)
+-- LEGACY REFERENCE. Do not execute against the shared Railway database.
 -- Run AFTER ev_charging_final.sql (roles + login columns + tariff_id + triggers).
 -- Run it on a database WITHOUT the sample INSERTs from the DDL file
 -- (or delete them first), otherwise IDs will clash.
 -- Adjust column names / formats marked CHECK to match your real CSV.
 -- =====================================================
-USE ev_charging;
+USE ev_charging_local;
 
 -- -----------------------------------------------------
 -- STEP 1: lookup data (skip what Person 1 already seeded)

@@ -3,11 +3,9 @@
 -- 15 management queries against the final schema.
 -- Run each query on its own (select it, press Ctrl+Enter) and screenshot
 -- the statement together with the result grid.
--- Expected figures assume the test rows from step 7 have been removed
--- (6827 sessions, revenue 144709.36).
+-- Select your authorized database explicitly before running. The legacy
+-- dataset was absent from the source export so previous counts are unverified.
 -- =====================================================
-USE ev_charging;
-
 -- Q1. Dashboard totals
 -- Technique: JOIN, COUNT, SUM, AVG, CASE
 SELECT COUNT(*)                                   AS total_sessions,

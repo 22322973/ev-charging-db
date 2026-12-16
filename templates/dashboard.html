@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "ui.html" import icon, cell, empty %}
+{% block title %}Overview{% endblock %}
+{% block head %}<script defer src="{{ url_for('static', filename='vendor/chart.min.js') }}"></script><script defer src="{{ url_for('static', filename='charts.js') }}"></script>{% endblock %}
+{% block content %}
+{% set role = g.user.role_name %}
+<section class="dashboard-hero">
+  <div>
+    <p class="hero-tag"><span></span>{{ 'Account overview' if role == 'customer' else 'Network overview' }}</p>
+    <h1>{{ 'My charging dashboard' if role == 'customer' else 'EV Charging Dashboard' }}</h1>
+    <p>{{ 'Review your energy use, charging history and payments.' if role == 'customer' else 'Track charging activity and the health of your network.' }}</p>
+  </div>
+  {% if role in ['admin', 'employee'] %}<a class="btn btn-hero" href="{{ url_for('reports') }}">View reports {{ icon('arrow-up-right') }}</a>{% endif %}
+</section>
+
+<section aria-label="Key metrics" class="stat-grid dashboard-stats">
+  {% for metric in metrics %}
+    <article class="stat-card">
+      <span class="metric-icon">{{ icon(metric.icon) }}</span>
+      <span class="stat-label">{{ metric.label }}</span>
+      <div class="metric-number"><strong>{{ metric.value }}</strong>{% if metric.suffix %}<span>{{ metric.suffix }}</span>{% endif %}</div>
+    </article>
+  {% endfor %}
+</section>
+
+{% if trend or statuses %}
+<div class="chart-grid{% if not trend or not statuses %} chart-grid-single{% endif %}">
+  {% if trend %}
+  <section class="panel chart-panel" aria-labelledby="activity-title" data-activity="{{ trend|tojson|forceescape }}">
+    <header class="panel-header chart-header">
+      <div><h2 id="activity-title">Monthly activity</h2><p>Latest 12 months with recorded activity</p></div>
+      <label class="chart-control"><span class="visually-hidden">Chart metric</span>
+        <select class="form-select form-select-sm" id="activity-metric">
+          <option value="revenue">Billing and collections</option>
+          <option value="energy">Energy delivered</option>
+          <option value="sessions">Charging sessions</option>
+        </select>
+      </label>
+    </header>
+    {% if trend.labels %}
+      <div class="chart-frame"><canvas id="activity-chart" role="img" aria-label="Monthly charging activity chart"></canvas></div>
+      <details class="chart-data"><summary>View monthly values</summary>
+        <div class="table-wrap"><table class="data-table">
+          <thead><tr><th>Month</th><th>Billed</th><th>Collected</th><th>Energy (kWh)</th><th>Sessions</th></tr></thead>
+          <tbody>{% for month in trend.labels %}
+          <tr><td>{{ month }}</td><td>{{ '%.2f'|format(trend.billed[loop.index0]) }}</td><td>{{ '%.2f'|format(trend.collected[loop.index0]) }}</td><td>{{ '%.2f'|format(trend.energy[loop.index0]) }}</td><td>{{ trend.sessions[loop.index0] }}</td></tr>
+          {% endfor %}</tbody>
+        </table></div>
+      </details>
+    {% else %}{{ empty('Monthly activity will appear after the first charging session.') }}{% endif %}
+  </section>
+  {% endif %}
+  {% if statuses %}
+  <section class="panel chart-panel" aria-labelledby="status-title" data-statuses="{{ statuses|tojson|forceescape }}">
+    <header class="panel-header"><div><h2 id="status-title">Charger status</h2><p>Current breakdown by charge point</p></div>{{ icon('activity', 'heading-icon') }}</header>
+    {% if statuses|sum %}
+      <div class="chart-frame donut-frame"><canvas id="status-chart" role="img" aria-label="Doughnut chart of current charger statuses"></canvas></div>
+      <ul class="status-legend">
+        {% for label in ['Available', 'Occupied', 'Maintenance', 'Offline'] %}
+        <li><span class="legend-dot legend-{{ loop.index }}"></span><span>{{ label }}</span><strong>{{ statuses[loop.index0] }}</strong></li>
+        {% endfor %}
+      </ul>
+    {% else %}{{ empty('Add a charger to see status totals.') }}{% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if role != 'technician' %}
+<section class="panel" aria-labelledby="recent-title">
+  <header class="panel-header">
+    <div><h2 id="recent-title">Recent charging sessions</h2><p>Latest session records</p></div>
+    <a class="btn btn-outline-secondary btn-sm" href="/sessions">View sessions {{ icon('chevron-right') }}</a>
+  </header>
+  {% if recent %}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Recent sessions">
+    <table class="data-table">
+      <thead><tr><th>Session</th><th>Garage</th><th>Connector</th><th>Started</th><th>Energy (kWh)</th><th>Charge</th><th>Payment</th></tr></thead>
+      <tbody>{% for row in recent %}<tr>
+        <td>#{{ row.session_id }}</td><td>{{ row.garage }}</td><td>{{ row.charger_type }}</td>
+        <td>{{ cell('start_time', row.start_time) }}</td><td>{{ row.energy_kwh }}</td><td>{{ row.cost }}</td><td>{{ cell('payment_status', row.payment_status) }}</td>
+      </tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  {% else %}{{ empty('No charging sessions to display.') }}{% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,127 +1,146 @@
-from datetime import datetime
+from flask import Blueprint, g, url_for
 
-import oracledb
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from auth import require_roles
+from chargers import get_charger_options
+from db import call, one
+from ops import (Rejected, action, calendar_date, decimal_number, edit_fields, field, identifier,
+                 locked_row, matched, mutate, options, page, records, require_row, text)
 
-from db import get_db, login_required
 
 maintenance_bp = Blueprint("maintenance", __name__)
+ROLES = ("admin", "employee", "technician")
+ENDPOINT = "maintenance.list_maintenance"
 
 
-def fmt(d):
-    return d.strftime("%Y-%m-%d") if d else ""
+def maintenance_fields(chargers, editing):
+    specs = [] if editing else [field("charger_id", "Charger", "select", options=chargers)]
+    return specs + [field("issue", "Issue", maxlength=200), field("reported_on", "Reported on", "date")]
+
+
+def maintenance_values(cursor):
+    issue = text("issue", "an issue description", 200)
+    reported = calendar_date("reported_on", "report date")
+    cursor.execute("SELECT CURRENT_DATE AS today")
+    if reported > cursor.fetchone()["today"]:
+        raise Rejected("The report date cannot be in the future.")
+    return issue, reported
 
 
 def load_page(edit=None):
-    conn = get_db()
-    cur = conn.cursor()
-    cur.execute(
-        """SELECT m.maintenance_id, c.charger_id, c.charger_type, g.name,
-                  m.issue, m.reported_on, m.resolved_on, m.cost
-           FROM maintenance m
-           JOIN chargers c ON c.charger_id = m.charger_id
-           JOIN garages g ON g.garage_id = c.garage_id
-           ORDER BY m.maintenance_id"""
+    chargers = get_charger_options()
+    state = page(
+        ENDPOINT,
+        """SELECT m.maintenance_id, c.charger_id, c.charger_type, g.name AS garage,
+                  m.issue, m.reported_on, m.resolved_on, m.cost,
+                  CASE WHEN m.resolved_on IS NULL THEN 'open' ELSE 'closed' END AS status
+           FROM maintenance m JOIN chargers c ON c.charger_id = m.charger_id
+           JOIN garages g ON g.garage_id = c.garage_id""",
+        searchable=("issue", "garage", "charger_id"),
+        filters=(("status", "Status", options(("open", "closed"))), ("charger_id", "Charger", chargers)),
+        sort={"new": ("Newest report", "reported_on DESC, maintenance_id DESC"),
+              "open": ("Open issues first", "resolved_on IS NOT NULL, reported_on DESC, maintenance_id DESC"),
+              "cost": ("Highest cost", "cost DESC, maintenance_id DESC")},
     )
-    records = [
-        (r[0], r[1], r[2], r[3], r[4], fmt(r[5]), fmt(r[6]), r[7])
-        for r in cur.fetchall()
-    ]
-    cur.execute(
-        """SELECT c.charger_id, c.charger_type, g.name
-           FROM chargers c JOIN garages g ON g.garage_id = c.garage_id
-           ORDER BY c.charger_id"""
+    for row in state["rows"]:
+        row["_actions"] = []
+        if row["status"] == "open":
+            key = dict(mid=row["maintenance_id"])
+            row["_actions"] = [
+                action(url_for("maintenance.edit_maintenance", **key), "Edit"),
+                action(url_for("maintenance.close_maintenance", **key), "Close", "post",
+                       fields=[field("cost", "Resolution cost", "number", row["cost"], required=False,
+                                     min="0", max="99999999.99", step="0.01")],
+                       confirm="Close this maintenance record?"),
+            ]
+            if g.user["role_name"] == "admin" and row["cost"] is None:
+                row["_actions"].append(action(url_for("maintenance.delete_maintenance", **key), "Delete", "post",
+                                              confirm="Delete this open maintenance record?"))
+    fields = maintenance_fields(chargers, bool(edit))
+    return records(
+        **state, title="Maintenance", description="Report charger issues and record their resolution and cost.",
+        columns=[("charger_id", "Charger"), ("garage", "Garage"), ("issue", "Issue"), ("reported_on", "Reported"),
+                 ("resolved_on", "Resolved"), ("status", "Status"), ("cost", "Cost")],
+        fields=edit_fields(fields, edit) if edit else fields,
+        form_action=url_for("maintenance.update_maintenance", mid=edit["maintenance_id"]) if edit else url_for("maintenance.add_maintenance"),
+        form_title="Edit maintenance issue" if edit else "Report an issue",
+        submit_label="Save changes" if edit else "Report issue", cancel_url=url_for(ENDPOINT) if edit else None,
     )
-    chargers = cur.fetchall()
-    conn.close()
-    return render_template("maintenance.html", records=records, chargers=chargers, edit=edit)
 
 
-def run_change(sql, params, ok_message):
-    conn = get_db()
-    cur = conn.cursor()
-    try:
-        cur.execute(sql, params)
-        conn.commit()
-        flash(ok_message)
-    except oracledb.DatabaseError as e:
-        conn.rollback()
-        flash("Database error: " + str(e))
-    finally:
-        conn.close()
+def lock_record(cursor, mid):
+    cursor.execute("SELECT charger_id FROM maintenance WHERE maintenance_id = %s", (mid,))
+    record = require_row(cursor.fetchone())
+    locked_row(cursor, "SELECT charger_id FROM chargers WHERE charger_id = %s FOR UPDATE", (record["charger_id"],))
+    return locked_row(cursor, "SELECT * FROM maintenance WHERE maintenance_id = %s FOR UPDATE", (mid,))
 
 
-def read_form():
-    resolved = request.form.get("resolved_on", "").strip()
-    cost = request.form.get("cost", "").strip()
-    return {
-        "c": request.form["charger_id"],
-        "i": request.form["issue"],
-        "r": datetime.strptime(request.form["reported_on"], "%Y-%m-%d"),
-        "s": datetime.strptime(resolved, "%Y-%m-%d") if resolved else None,
-        "k": cost if cost else None,
-    }
-
-
-@maintenance_bp.route("/maintenance")
-@login_required
+@maintenance_bp.get("/maintenance")
+@require_roles(*ROLES)
 def list_maintenance():
     return load_page()
 
 
-@maintenance_bp.route("/maintenance/add", methods=["POST"])
-@login_required
+@maintenance_bp.post("/maintenance/add")
+@require_roles(*ROLES)
 def add_maintenance():
-    run_change(
-        """INSERT INTO maintenance (charger_id, issue, reported_on, resolved_on, cost)
-           VALUES (:c, :i, :r, :s, :k)""",
-        read_form(),
-        "Maintenance record added",
-    )
-    return redirect(url_for("maintenance.list_maintenance"))
+    def apply(cursor):
+        charger_id = identifier("charger_id", "charger")
+        issue, reported = maintenance_values(cursor)
+        locked_row(cursor, "SELECT charger_id FROM chargers WHERE charger_id = %s FOR UPDATE", (charger_id,))
+        cursor.execute("INSERT INTO maintenance (charger_id, issue, reported_on) VALUES (%s, %s, %s)",
+                       (charger_id, issue, reported))
+
+    return mutate(ENDPOINT, apply, "Maintenance issue opened. The charger is now under maintenance.")
 
 
-@maintenance_bp.route("/maintenance/<int:mid>/edit")
-@login_required
+@maintenance_bp.get("/maintenance/<int:mid>/edit")
+@require_roles(*ROLES)
 def edit_maintenance(mid):
-    conn = get_db()
-    cur = conn.cursor()
-    cur.execute(
-        """SELECT maintenance_id, charger_id, issue, reported_on, resolved_on, cost
-           FROM maintenance WHERE maintenance_id = :id""",
-        {"id": mid},
-    )
-    row = cur.fetchone()
-    conn.close()
-    if row is None:
-        flash("Record not found")
-        return redirect(url_for("maintenance.list_maintenance"))
-    edit = (row[0], row[1], row[2], fmt(row[3]), fmt(row[4]),
-            row[5] if row[5] is not None else "")
-    return load_page(edit=edit)
+    return load_page(require_row(one(
+        "SELECT * FROM maintenance WHERE maintenance_id = %s AND resolved_on IS NULL", (mid,),
+    )))
 
 
-@maintenance_bp.route("/maintenance/<int:mid>/update", methods=["POST"])
-@login_required
+@maintenance_bp.post("/maintenance/<int:mid>/update")
+@require_roles(*ROLES)
 def update_maintenance(mid):
-    params = read_form()
-    params["id"] = mid
-    run_change(
-        """UPDATE maintenance
-           SET charger_id = :c, issue = :i, reported_on = :r, resolved_on = :s, cost = :k
-           WHERE maintenance_id = :id""",
-        params,
-        "Maintenance record updated",
-    )
-    return redirect(url_for("maintenance.list_maintenance"))
+    def apply(cursor):
+        issue, reported = maintenance_values(cursor)
+        if lock_record(cursor, mid)["resolved_on"] is not None:
+            raise Rejected("Closed maintenance records are retained as history.")
+        cursor.execute("UPDATE maintenance SET issue = %s, reported_on = %s WHERE maintenance_id = %s",
+                       (issue, reported, mid))
+
+    return mutate(ENDPOINT, apply, "Maintenance issue updated.")
 
 
-@maintenance_bp.route("/maintenance/<int:mid>/delete", methods=["POST"])
-@login_required
+@maintenance_bp.post("/maintenance/<int:mid>/close")
+@require_roles(*ROLES)
+def close_maintenance(mid):
+    def apply(cursor):
+        cost = decimal_number("cost", "resolution cost", "0", "99999999.99", 2, required=False)
+        record = lock_record(cursor, mid)
+        if record["resolved_on"] is not None:
+            raise Rejected("This maintenance record is already closed.")
+        cursor.execute("SELECT CURRENT_DATE AS today")
+        if record["reported_on"] > cursor.fetchone()["today"]:
+            raise Rejected("The record cannot close before its report date.")
+        call(cursor, "sp_close_maintenance", (mid, cost if cost is not None else record["cost"]))
+
+    return mutate(ENDPOINT, apply, "Maintenance issue closed.")
+
+
+@maintenance_bp.post("/maintenance/<int:mid>/delete")
+@require_roles("admin")
 def delete_maintenance(mid):
-    run_change(
-        "DELETE FROM maintenance WHERE maintenance_id = :id",
-        {"id": mid},
-        "Maintenance record deleted",
-    )
-    return redirect(url_for("maintenance.list_maintenance"))
+    def apply(cursor):
+        record = lock_record(cursor, mid)
+        if record["resolved_on"] is not None or record["cost"] is not None:
+            raise Rejected("Resolved issues and those with a cost are retained as history.")
+        cursor.execute("DELETE FROM maintenance WHERE maintenance_id = %s", (mid,))
+        if not matched(cursor, """SELECT maintenance_id FROM maintenance WHERE charger_id = %s
+                                  AND resolved_on IS NULL LIMIT 1 FOR UPDATE""", (record["charger_id"],)):
+            cursor.execute("UPDATE chargers SET status = 'available' WHERE charger_id = %s AND status = 'maintenance'",
+                           (record["charger_id"],))
+
+    return mutate(ENDPOINT, apply, "Maintenance issue deleted.")

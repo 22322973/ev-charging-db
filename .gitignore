@@ -1,21 +1,37 @@
-# secrets - NEVER commit these
+# Secrets and local environments
 .env
+.env.*
 *.env
+.envrc
 !.env.example
-
-# python
+.local-mysql/
+.local-*/
+demo-users.json
+root.cnf
+*.pem
+*.key
+.venv/
+venv/
+env/
 __pycache__/
 *.pyc
-venv/
-.venv/
+.pytest_cache/
+.coverage
 
-# editors / OS
+# Editors and temporary files
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+~$*
+*.log
+*.tmp
+test-results/
 
-# local data and dumps (the dataset is on Kaggle, the database is on Railway)
+# Local data and database dumps
 *.csv
+*.db
+*.sqlite
+*.sqlite3
 *.dump
 ev_charging_dump.sql

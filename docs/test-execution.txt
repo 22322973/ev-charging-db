@@ -1,0 +1,33 @@
+﻿============================= test session starts =============================
+cachedir: .pytest_cache
+collecting ... collected 27 items
+
+tests/test_application.py::test_login_logout_csrf_and_error_pages PASSED [  3%]
+tests/test_application.py::test_bad_password_and_unknown_user_are_rejected PASSED [  7%]
+tests/test_application.py::test_role_screen_permissions[admin-/garages /chargers /users /roles /vehicles /tariffs /sessions /payments /maintenance /reports-] PASSED [ 11%]
+tests/test_application.py::test_role_screen_permissions[employee-/garages /chargers /vehicles /tariffs /sessions /payments /maintenance-/roles] PASSED [ 14%]
+tests/test_application.py::test_role_screen_permissions[technician-/chargers /maintenance-/users /roles /vehicles /tariffs /sessions /payments] PASSED [ 18%]
+tests/test_application.py::test_role_screen_permissions[customer-/vehicles /sessions /payments-/users /roles /maintenance /reports] PASSED [ 22%]
+tests/test_application.py::test_customer_direct_write_permission PASSED  [ 25%]
+tests/test_application.py::test_garage_create_search_edit_delete_and_guard PASSED [ 29%]
+tests/test_application.py::test_charger_add_status_filter_update_and_delete PASSED [ 33%]
+tests/test_application.py::test_admin_account_management_and_inactive_login PASSED [ 37%]
+tests/test_application.py::test_customer_vehicle_crud_and_ownership PASSED [ 40%]
+tests/test_application.py::test_tariff_admin_controls_and_values PASSED  [ 44%]
+tests/test_application.py::test_session_ownership_overlap_energy_payment_and_paid_history PASSED [ 48%]
+tests/test_application.py::test_maintenance_updates_and_last_issue_closes_charger PASSED [ 51%]
+tests/test_application.py::test_customer_registers_and_records_own_payment PASSED [ 55%]
+tests/test_application.py::test_dashboard_and_report_render_data PASSED  [ 59%]
+tests/test_application.py::test_internal_and_database_error_pages PASSED [ 62%]
+tests/test_browser.py::test_desktop_navigation_charts_and_error_pages PASSED [ 66%]
+tests/test_browser.py::test_desktop_search_filters_pagination_and_form PASSED [ 70%]
+tests/test_browser.py::test_mobile_customer_dashboard_and_forbidden_page PASSED [ 74%]
+tests/test_configuration.py::test_missing_required_settings_are_detected PASSED [ 77%]
+tests/test_configuration.py::test_invalid_port_is_rejected PASSED        [ 81%]
+tests/test_configuration.py::test_production_session_and_security_headers PASSED [ 85%]
+tests/test_database.py::test_mysql_version_tables_roles_and_primary_keys PASSED [ 88%]
+tests/test_database.py::test_views_and_stored_program_inventory PASSED   [ 92%]
+tests/test_database.py::test_constraints_defaults_and_rollback PASSED    [ 96%]
+tests/test_database.py::test_two_writers_cannot_register_overlapping_sessions PASSED [100%]
+
+============================= 27 passed in 33.26s =============================

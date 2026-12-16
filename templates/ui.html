@@ -1,0 +1,62 @@
+{% macro icon(name, classes='') %}
+<img class="icon {{ classes }}" src="{{ url_for('static', filename='vendor/icons/' ~ name ~ '.svg') }}" alt="" aria-hidden="true">
+{% endmacro %}
+
+{% macro flashes() %}
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+  <div class="notice notice-{{ category }}" role="{{ 'alert' if category in ['danger', 'error'] else 'status' }}">
+    {{ icon('circle-alert' if category in ['danger', 'error'] else 'circle-check') }} <span>{{ message }}</span>
+  </div>
+  {% endfor %}
+{% endmacro %}
+
+{% macro field(item, id_prefix, compact=false) %}
+  {% set ident = id_prefix ~ '-' ~ item.name %}
+  {% set value = item.value if item.value is defined and item.value is not none else '' %}
+  {% if item.type == 'hidden' %}
+    <input name="{{ item.name }}" value="{{ value }}" type="hidden">
+  {% elif item.type == 'checkbox' %}
+    <label class="form-check">
+      <input class="form-check-input" id="{{ ident }}" type="checkbox" name="{{ item.name }}" value="1" {% if value %}checked{% endif %}>
+      {{ item.label }}
+    </label>
+  {% else %}
+    <div class="field{% if compact %} field-compact{% endif %}">
+      <label class="form-label" for="{{ ident }}">{{ item.label }}</label>
+      {% if item.type == 'select' %}
+        <select class="form-select" name="{{ item.name }}" id="{{ ident }}"{% if item.required %} required{% endif %}>
+          {% for option_value, label in item.options %}
+            <option value="{{ option_value if option_value is not none else '' }}"{% if value|string == (option_value if option_value is not none else '')|string %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      {% elif item.type == 'textarea' %}
+        <textarea class="form-control" rows="3" name="{{ item.name }}" id="{{ ident }}"{% if item.required %} required{% endif %}{% if item.maxlength %} maxlength="{{ item.maxlength }}"{% endif %}>{{ value }}</textarea>
+      {% else %}
+        <input class="form-control" type="{{ item.type }}" id="{{ ident }}" name="{{ item.name }}" value="{{ value }}"
+          {% if item.required %}required{% endif %}
+          {% if item.placeholder %}placeholder="{{ item.placeholder }}"{% endif %}
+          {% if item.min is defined %}min="{{ item.min }}"{% endif %}
+          {% if item.max is defined %}max="{{ item.max }}"{% endif %}
+          {% if item.step is defined %}step="{{ item.step }}"{% endif %}
+          {% if item.minlength %}minlength="{{ item.minlength }}"{% endif %}
+          {% if item.maxlength %}maxlength="{{ item.maxlength }}"{% endif %}
+          {% if item.type == 'password' %}autocomplete="new-password"{% endif %}>
+      {% endif %}
+      {% if item.help %}<small class="field-help">{{ item.help }}</small>{% endif %}
+    </div>
+  {% endif %}
+{% endmacro %}
+
+{% macro cell(key, value) %}
+  {% if value is none %}<span class="muted">—</span>
+  {% elif key in ['status', 'payment_status', 'role_name', 'is_active', 'user_status'] %}
+    <span class="status-pill status-{{ value|string|lower|replace(' ', '_') }}"><span></span>{{ value|string|replace('_', ' ') }}</span>
+  {% elif key in ['start_time', 'end_time', 'paid_at', 'created_at'] and value.strftime is defined %}
+    {{ value.strftime('%d %b %Y, %H:%M') }}
+  {% else %}{{ value }}
+  {% endif %}
+{% endmacro %}
+
+{% macro empty(message='No records match your current filters.') %}
+  <div class="empty-state">{{ icon('clipboard-list') }}<p>{{ message }}</p></div>
+{% endmacro %}
