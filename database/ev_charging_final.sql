@@ -2,13 +2,10 @@
 -- EV Charging Management System - FINAL SCHEMA (MySQL 8.0.16+)
 -- CMPE344 term project. 9 tables, 7 triggers, 2 functions,
 -- 4 procedures, 3 views.
--- Run order: this file -> person2_import_and_data.sql -> ev_charging_tests.sql
--- NOTE: no sample data here. Roles are seeded at the bottom of the tables.
+-- Baseline for a new empty schema selected by the database owner.
+-- Use scripts/local_db.py for the isolated local schema and migrations.
+-- Roles are seeded after the base table definitions.
 -- =====================================================
-
-DROP DATABASE IF EXISTS ev_charging;
-CREATE DATABASE ev_charging CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE ev_charging;
 
 -- =====================================================
 -- TABLES

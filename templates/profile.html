@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "ui.html" import cell %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<header class="page-heading"><div><h1>My profile</h1><p>View your account details and access level.</p></div></header>
+<section class="panel profile-panel" aria-label="Account details">
+  <header class="panel-header"><span class="avatar profile-avatar">{{ g.user.name[:1]|upper }}</span><div><h2>{{ g.user.name }}</h2>{{ cell('role_name', g.user.role_name) }}</div></header>
+  <dl class="profile-details">
+    <div><dt>Username</dt><dd>{{ g.user.username }}</dd></div>
+    <div><dt>Email</dt><dd>{{ g.user.email or '—' }}</dd></div>
+    <div><dt>Home garage</dt><dd>{{ g.user.garage or '—' }}</dd></div>
+    <div><dt>Customer type</dt><dd>{{ g.user.user_type or '—' }}</dd></div>
+    <div><dt>Account created</dt><dd>{{ cell('created_at', g.user.created_at) }}</dd></div>
+  </dl>
+</section>
+{% endblock %}

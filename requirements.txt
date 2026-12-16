@@ -1,0 +1,6 @@
+Flask>=3.1,<4
+PyMySQL[rsa]>=1.2.4,<2
+python-dotenv>=1.1,<2
+Flask-WTF>=1.2,<2
+gunicorn>=23,<26; platform_system != "Windows"
+waitress>=3.0,<4; platform_system == "Windows"

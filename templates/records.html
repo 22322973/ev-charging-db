@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% from "ui.html" import icon, field, cell, empty %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div>
+    {% if back_url %}<a class="back-link" href="{{ back_url }}">{{ icon('arrow-left') }} Back</a>{% endif %}
+    <h1>{{ title }}</h1>
+    {% if description %}<p>{{ description }}</p>{% endif %}
+  </div>
+  {% if form_action and not cancel_url %}
+    <a class="btn btn-primary" href="#record-form">{{ icon('plus') }} {{ form_title|default('Add record', true) }}</a>
+  {% endif %}
+</header>
+
+{% if stats %}
+  <div class="stat-grid compact-stats">
+    {% for label, value in stats %}
+      <div class="stat-card"><span class="stat-label">{{ label }}</span><strong>{{ value }}</strong></div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% if form_action %}
+<section class="panel form-panel" id="record-form" aria-labelledby="form-title">
+  <header class="panel-header"><h2 id="form-title">{{ form_title|default('Record details', true) }}</h2></header>
+  <form method="post" action="{{ form_action }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      {% for item in fields %}{{ field(item, 'record') }}{% endfor %}
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">{{ submit_label|default('Save', true) }}</button>
+      {% if cancel_url %}<a class="btn btn-outline-secondary" href="{{ cancel_url }}">Cancel</a>{% endif %}
+    </div>
+  </form>
+</section>
+{% endif %}
+
+<section class="panel list-panel" aria-label="{{ title }} records">
+  {% if filters %}
+    <form class="filters" method="get" action="{{ page_url }}">
+      {% for item in filters %}{{ field(item, 'filter') }}{% endfor %}
+      <button class="btn btn-outline-secondary" type="submit">{{ icon('filter') }} Apply filters</button>
+      <a class="btn btn-link" href="{{ page_url }}">Clear</a>
+    </form>
+  {% endif %}
+  {% if rows %}
+    {% set has_actions = rows|selectattr('_actions', 'defined')|map(attribute='_actions')|select|list|length %}
+    <div class="table-wrap" tabindex="0" role="region" aria-label="{{ title }} table">
+      <table class="data-table">
+        <thead><tr>{% for key, label in columns %}<th scope="col">{{ label }}</th>{% endfor %}{% if has_actions %}<th scope="col">Actions</th>{% endif %}</tr></thead>
+        <tbody>
+        {% for row in rows %}
+          {% set row_index = loop.index %}
+          <tr>
+            {% for key, label in columns %}<td>{{ cell(key, row.get(key)) }}</td>{% endfor %}
+            {% if has_actions %}
+            <td>
+              <div class="row-actions">
+              {% for action in row.get('_actions', []) %}
+                {% if action.method|default('get')|lower == 'post' %}
+                  <form method="post" action="{{ action.href }}"{% if action.confirm %} data-confirm="{{ action.confirm }}"{% endif %}>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    {% set field_prefix = 'action-' ~ row_index ~ '-' ~ loop.index %}
+                    {% for item in action.fields|default([]) %}{{ field(item, field_prefix, true) }}{% endfor %}
+                    <button class="btn btn-sm {{ 'btn-outline-danger' if action.confirm else 'btn-outline-secondary' }}" type="submit">{{ action.label }}</button>
+                  </form>
+                {% else %}
+                  <a class="btn btn-sm btn-outline-secondary" href="{{ action.href }}">{{ action.label }}</a>
+                {% endif %}
+              {% endfor %}
+              </div>
+            </td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}{{ empty() }}{% endif %}
+  {% if pagination %}
+    <nav class="pagination-strip" aria-label="Pagination">
+      <span>{{ pagination.total }} records · Page {{ pagination.page }} of {{ pagination.pages }}</span>
+      <div>
+        {% if pagination.prev_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ pagination.prev_url }}">Previous</a>{% endif %}
+        {% if pagination.next_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ pagination.next_url }}">Next</a>{% endif %}
+      </div>
+    </nav>
+  {% endif %}
+</section>
+{% endblock %}

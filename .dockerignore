@@ -1,0 +1,10 @@
+**
+!Dockerfile
+!requirements.txt
+!*.py
+!database
+!database/sessions.py
+!static
+!static/**
+!templates
+!templates/**

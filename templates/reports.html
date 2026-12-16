@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "ui.html" import icon, cell, empty %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div><h1>Reports &amp; analytics</h1><p>Review database results for charging, payments and maintenance.</p></div>
+</header>
+<div class="reports-layout">
+  <nav class="panel reports-nav" aria-label="Available reports">
+    <h2>Available reports</h2>
+    {% for key, report in catalog.items() %}
+    <a href="{{ url_for('reports', report=key) }}"{% if selected == key %} aria-current="page"{% endif %}>{{ report[0] }} {{ icon('chevron-right') }}</a>
+    {% endfor %}
+    <a href="{{ url_for('reports', report='monthly-procedure') }}"{% if selected == 'monthly-procedure' %} aria-current="page"{% endif %}>Monthly revenue by garage {{ icon('chevron-right') }}</a>
+  </nav>
+  <section class="panel report-result" aria-labelledby="report-title">
+    <header class="panel-header"><div><h2 id="report-title">{{ title }}</h2><p>{{ description }}</p></div></header>
+    {% if selected == 'monthly-procedure' %}
+    <form class="filters procedure-filter" method="get">
+      <input type="hidden" name="report" value="monthly-procedure">
+      <div class="field"><label class="form-label" for="report-year">Year</label><input class="form-control" type="number" id="report-year" name="year" min="1000" max="9999" value="{{ year }}" required></div>
+      <div class="field"><label class="form-label" for="report-month">Month</label><input class="form-control" type="number" id="report-month" name="month" min="1" max="12" value="{{ month }}" required></div>
+      <button class="btn btn-primary" type="submit">Run report</button>
+    </form>
+    {% endif %}
+    {% if rows %}
+    <div class="table-wrap" tabindex="0" role="region" aria-label="{{ title }} results">
+      <table class="data-table"><thead><tr>{% for column in columns %}<th scope="col">{{ column|replace('_', ' ')|capitalize }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for row in rows %}<tr>{% for column in columns %}<td>{{ cell(column, row[column]) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+    </div>
+    {% else %}{{ empty('No rows returned for this report.') }}{% endif %}
+    <details class="query-source"><summary>View SQL</summary><pre><code>{{ sql }}</code></pre></details>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "ui.html" import icon %}
+{% macro error_body() %}
+<section class="error-card">
+  <span class="error-icon">{{ icon('circle-alert') }}</span>
+  <span class="error-code">{{ code }}</span>
+  <h1>{{ title }}</h1>
+  <p>{{ message }}</p>
+  <a class="btn btn-primary" href="{{ url_for('dashboard' if g.get('user') else 'login') }}">{{ 'Back to dashboard' if g.get('user') else 'Back to sign in' }}</a>
+</section>
+{% endmacro %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}{{ error_body() }}{% endblock %}
+{% block anonymous %}<div class="anonymous-error">{{ error_body() }}</div>{% endblock %}

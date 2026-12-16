@@ -1,0 +1,100 @@
+digraph EVCharging {
+  graph [rankdir=LR, bgcolor="#f4f8f8", pad=0.36, nodesep=0.4, ranksep=0.95,
+    labelloc=t, fontname="Arial", label=<<FONT POINT-SIZE="20"><B>EV Charging Management System</B></FONT><BR/><FONT POINT-SIZE="11">Nine MySQL tables · arrow points to parent · edge label shows child-to-parent / parent-to-child</FONT>>];
+  node [shape=plain, fontname="Arial", fontsize=9];
+  edge [color="#447c6c", fontcolor="#284b42", fontname="Arial", fontsize=8, arrowsize=0.58];
+  roles [label=<<TABLE BORDER="1" COLOR="#d4e4e0" BGCOLOR="white" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5">
+    <TR><TD COLSPAN="3" ALIGN="LEFT" BGCOLOR="#113942"><FONT COLOR="white" POINT-SIZE="11"><B>roles</B></FONT></TD></TR>
+    <TR><TD PORT="role_id" BGCOLOR="#f2f7f5" ALIGN="LEFT">role_id</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">INT</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">PK</FONT></TD></TR>
+    <TR><TD PORT="role_name" BGCOLOR="#ffffff" ALIGN="LEFT">role_name</TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#4d6070">VARCHAR(30)</FONT></TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#0c694f">UQ</FONT></TD></TR>
+    </TABLE>>];
+  garages [label=<<TABLE BORDER="1" COLOR="#d4e4e0" BGCOLOR="white" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5">
+    <TR><TD COLSPAN="3" ALIGN="LEFT" BGCOLOR="#113942"><FONT COLOR="white" POINT-SIZE="11"><B>garages</B></FONT></TD></TR>
+    <TR><TD PORT="garage_id" BGCOLOR="#f2f7f5" ALIGN="LEFT">garage_id</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">INT</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">PK</FONT></TD></TR>
+    <TR><TD PORT="name" BGCOLOR="#ffffff" ALIGN="LEFT">name</TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#4d6070">VARCHAR(100)</FONT></TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#0c694f">&#160;</FONT></TD></TR>
+    <TR><TD PORT="city" BGCOLOR="#f2f7f5" ALIGN="LEFT">city</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">VARCHAR(60)</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">NULL</FONT></TD></TR>
+    <TR><TD PORT="address" BGCOLOR="#ffffff" ALIGN="LEFT">address</TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#4d6070">VARCHAR(150)</FONT></TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#0c694f">NULL</FONT></TD></TR>
+    </TABLE>>];
+  tariffs [label=<<TABLE BORDER="1" COLOR="#d4e4e0" BGCOLOR="white" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5">
+    <TR><TD COLSPAN="3" ALIGN="LEFT" BGCOLOR="#113942"><FONT COLOR="white" POINT-SIZE="11"><B>tariffs</B></FONT></TD></TR>
+    <TR><TD PORT="tariff_id" BGCOLOR="#f2f7f5" ALIGN="LEFT">tariff_id</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">INT</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">PK</FONT></TD></TR>
+    <TR><TD PORT="name" BGCOLOR="#ffffff" ALIGN="LEFT">name</TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#4d6070">VARCHAR(50)</FONT></TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#0c694f">&#160;</FONT></TD></TR>
+    <TR><TD PORT="price_per_kwh" BGCOLOR="#f2f7f5" ALIGN="LEFT">price_per_kwh</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">DECIMAL(6,3)</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">&#160;</FONT></TD></TR>
+    <TR><TD PORT="valid_from" BGCOLOR="#ffffff" ALIGN="LEFT">valid_from</TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#4d6070">DATE</FONT></TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#0c694f">&#160;</FONT></TD></TR>
+    </TABLE>>];
+  users [label=<<TABLE BORDER="1" COLOR="#d4e4e0" BGCOLOR="white" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5">
+    <TR><TD COLSPAN="3" ALIGN="LEFT" BGCOLOR="#113942"><FONT COLOR="white" POINT-SIZE="11"><B>users</B></FONT></TD></TR>
+    <TR><TD PORT="user_id" BGCOLOR="#f2f7f5" ALIGN="LEFT">user_id</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">INT</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">PK</FONT></TD></TR>
+    <TR><TD PORT="role_id" BGCOLOR="#ffffff" ALIGN="LEFT">role_id</TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#4d6070">INT</FONT></TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#0c694f">FK</FONT></TD></TR>
+    <TR><TD PORT="garage_id" BGCOLOR="#f2f7f5" ALIGN="LEFT">garage_id</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">INT</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">FK · NULL</FONT></TD></TR>
+    <TR><TD PORT="username" BGCOLOR="#ffffff" ALIGN="LEFT">username</TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#4d6070">VARCHAR(50)</FONT></TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#0c694f">UQ</FONT></TD></TR>
+    <TR><TD PORT="password_hash" BGCOLOR="#f2f7f5" ALIGN="LEFT">password_hash</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">VARCHAR(255)</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">&#160;</FONT></TD></TR>
+    <TR><TD PORT="name" BGCOLOR="#ffffff" ALIGN="LEFT">name</TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#4d6070">VARCHAR(100)</FONT></TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#0c694f">&#160;</FONT></TD></TR>
+    <TR><TD PORT="email" BGCOLOR="#f2f7f5" ALIGN="LEFT">email</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">VARCHAR(120)</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">UQ · NULL</FONT></TD></TR>
+    <TR><TD PORT="user_type" BGCOLOR="#ffffff" ALIGN="LEFT">user_type</TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#4d6070">VARCHAR(20)</FONT></TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#0c694f">NULL</FONT></TD></TR>
+    <TR><TD PORT="is_active" BGCOLOR="#f2f7f5" ALIGN="LEFT">is_active</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">TINYINT(1)</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">&#160;</FONT></TD></TR>
+    <TR><TD PORT="created_at" BGCOLOR="#ffffff" ALIGN="LEFT">created_at</TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#4d6070">DATETIME</FONT></TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#0c694f">&#160;</FONT></TD></TR>
+    </TABLE>>];
+  chargers [label=<<TABLE BORDER="1" COLOR="#d4e4e0" BGCOLOR="white" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5">
+    <TR><TD COLSPAN="3" ALIGN="LEFT" BGCOLOR="#113942"><FONT COLOR="white" POINT-SIZE="11"><B>chargers</B></FONT></TD></TR>
+    <TR><TD PORT="charger_id" BGCOLOR="#f2f7f5" ALIGN="LEFT">charger_id</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">INT</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">PK</FONT></TD></TR>
+    <TR><TD PORT="garage_id" BGCOLOR="#ffffff" ALIGN="LEFT">garage_id</TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#4d6070">INT</FONT></TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#0c694f">FK</FONT></TD></TR>
+    <TR><TD PORT="charger_type" BGCOLOR="#f2f7f5" ALIGN="LEFT">charger_type</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">VARCHAR(20)</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">&#160;</FONT></TD></TR>
+    <TR><TD PORT="power_kw" BGCOLOR="#ffffff" ALIGN="LEFT">power_kw</TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#4d6070">DECIMAL(5,1)</FONT></TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#0c694f">&#160;</FONT></TD></TR>
+    <TR><TD PORT="status" BGCOLOR="#f2f7f5" ALIGN="LEFT">status</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">VARCHAR(20)</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">&#160;</FONT></TD></TR>
+    </TABLE>>];
+  vehicles [label=<<TABLE BORDER="1" COLOR="#d4e4e0" BGCOLOR="white" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5">
+    <TR><TD COLSPAN="3" ALIGN="LEFT" BGCOLOR="#113942"><FONT COLOR="white" POINT-SIZE="11"><B>vehicles</B></FONT></TD></TR>
+    <TR><TD PORT="vehicle_id" BGCOLOR="#f2f7f5" ALIGN="LEFT">vehicle_id</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">INT</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">PK</FONT></TD></TR>
+    <TR><TD PORT="user_id" BGCOLOR="#ffffff" ALIGN="LEFT">user_id</TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#4d6070">INT</FONT></TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#0c694f">FK</FONT></TD></TR>
+    <TR><TD PORT="model" BGCOLOR="#f2f7f5" ALIGN="LEFT">model</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">VARCHAR(60)</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">&#160;</FONT></TD></TR>
+    <TR><TD PORT="battery_kwh" BGCOLOR="#ffffff" ALIGN="LEFT">battery_kwh</TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#4d6070">DECIMAL(5,1)</FONT></TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#0c694f">&#160;</FONT></TD></TR>
+    <TR><TD PORT="plate_number" BGCOLOR="#f2f7f5" ALIGN="LEFT">plate_number</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">VARCHAR(15)</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">UQ · NULL</FONT></TD></TR>
+    </TABLE>>];
+  sessions [label=<<TABLE BORDER="1" COLOR="#d4e4e0" BGCOLOR="white" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5">
+    <TR><TD COLSPAN="3" ALIGN="LEFT" BGCOLOR="#113942"><FONT COLOR="white" POINT-SIZE="11"><B>sessions</B></FONT></TD></TR>
+    <TR><TD PORT="session_id" BGCOLOR="#f2f7f5" ALIGN="LEFT">session_id</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">INT</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">PK</FONT></TD></TR>
+    <TR><TD PORT="user_id" BGCOLOR="#ffffff" ALIGN="LEFT">user_id</TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#4d6070">INT</FONT></TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#0c694f">FK</FONT></TD></TR>
+    <TR><TD PORT="charger_id" BGCOLOR="#f2f7f5" ALIGN="LEFT">charger_id</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">INT</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">FK</FONT></TD></TR>
+    <TR><TD PORT="vehicle_id" BGCOLOR="#ffffff" ALIGN="LEFT">vehicle_id</TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#4d6070">INT</FONT></TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#0c694f">FK · NULL</FONT></TD></TR>
+    <TR><TD PORT="tariff_id" BGCOLOR="#f2f7f5" ALIGN="LEFT">tariff_id</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">INT</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">FK · NULL</FONT></TD></TR>
+    <TR><TD PORT="start_time" BGCOLOR="#ffffff" ALIGN="LEFT">start_time</TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#4d6070">DATETIME</FONT></TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#0c694f">&#160;</FONT></TD></TR>
+    <TR><TD PORT="end_time" BGCOLOR="#f2f7f5" ALIGN="LEFT">end_time</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">DATETIME</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">&#160;</FONT></TD></TR>
+    <TR><TD PORT="energy_kwh" BGCOLOR="#ffffff" ALIGN="LEFT">energy_kwh</TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#4d6070">DECIMAL(8,2)</FONT></TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#0c694f">&#160;</FONT></TD></TR>
+    <TR><TD PORT="duration_hours" BGCOLOR="#f2f7f5" ALIGN="LEFT">duration_hours</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">DECIMAL(8,2)</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">NULL</FONT></TD></TR>
+    <TR><TD PORT="cost" BGCOLOR="#ffffff" ALIGN="LEFT">cost</TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#4d6070">DECIMAL(10,2)</FONT></TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#0c694f">NULL</FONT></TD></TR>
+    </TABLE>>];
+  payments [label=<<TABLE BORDER="1" COLOR="#d4e4e0" BGCOLOR="white" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5">
+    <TR><TD COLSPAN="3" ALIGN="LEFT" BGCOLOR="#113942"><FONT COLOR="white" POINT-SIZE="11"><B>payments</B></FONT></TD></TR>
+    <TR><TD PORT="payment_id" BGCOLOR="#f2f7f5" ALIGN="LEFT">payment_id</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">INT</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">PK</FONT></TD></TR>
+    <TR><TD PORT="session_id" BGCOLOR="#ffffff" ALIGN="LEFT">session_id</TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#4d6070">INT</FONT></TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#0c694f">FK · UQ</FONT></TD></TR>
+    <TR><TD PORT="amount" BGCOLOR="#f2f7f5" ALIGN="LEFT">amount</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">DECIMAL(10,2)</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">&#160;</FONT></TD></TR>
+    <TR><TD PORT="method" BGCOLOR="#ffffff" ALIGN="LEFT">method</TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#4d6070">VARCHAR(20)</FONT></TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#0c694f">NULL</FONT></TD></TR>
+    <TR><TD PORT="status" BGCOLOR="#f2f7f5" ALIGN="LEFT">status</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">VARCHAR(10)</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">&#160;</FONT></TD></TR>
+    <TR><TD PORT="paid_at" BGCOLOR="#ffffff" ALIGN="LEFT">paid_at</TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#4d6070">DATETIME</FONT></TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#0c694f">NULL</FONT></TD></TR>
+    </TABLE>>];
+  maintenance [label=<<TABLE BORDER="1" COLOR="#d4e4e0" BGCOLOR="white" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5">
+    <TR><TD COLSPAN="3" ALIGN="LEFT" BGCOLOR="#113942"><FONT COLOR="white" POINT-SIZE="11"><B>maintenance</B></FONT></TD></TR>
+    <TR><TD PORT="maintenance_id" BGCOLOR="#f2f7f5" ALIGN="LEFT">maintenance_id</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">INT</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">PK</FONT></TD></TR>
+    <TR><TD PORT="charger_id" BGCOLOR="#ffffff" ALIGN="LEFT">charger_id</TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#4d6070">INT</FONT></TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#0c694f">FK</FONT></TD></TR>
+    <TR><TD PORT="issue" BGCOLOR="#f2f7f5" ALIGN="LEFT">issue</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">VARCHAR(200)</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">&#160;</FONT></TD></TR>
+    <TR><TD PORT="reported_on" BGCOLOR="#ffffff" ALIGN="LEFT">reported_on</TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#4d6070">DATE</FONT></TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#0c694f">&#160;</FONT></TD></TR>
+    <TR><TD PORT="resolved_on" BGCOLOR="#f2f7f5" ALIGN="LEFT">resolved_on</TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#4d6070">DATE</FONT></TD><TD BGCOLOR="#f2f7f5" ALIGN="LEFT"><FONT COLOR="#0c694f">NULL</FONT></TD></TR>
+    <TR><TD PORT="cost" BGCOLOR="#ffffff" ALIGN="LEFT">cost</TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#4d6070">DECIMAL(10,2)</FONT></TD><TD BGCOLOR="#ffffff" ALIGN="LEFT"><FONT COLOR="#0c694f">NULL</FONT></TD></TR>
+    </TABLE>>];
+  users:role_id -> roles:role_id [label="1 / 0..*"];
+  users:garage_id -> garages:garage_id [label="0..1 / 0..*"];
+  chargers:garage_id -> garages:garage_id [label="1 / 0..*"];
+  vehicles:user_id -> users:user_id [label="1 / 0..*"];
+  sessions:user_id -> users:user_id [label="1 / 0..*"];
+  sessions:charger_id -> chargers:charger_id [label="1 / 0..*"];
+  sessions:vehicle_id -> vehicles:vehicle_id [label="0..1 / 0..*"];
+  sessions:tariff_id -> tariffs:tariff_id [label="0..1 / 0..*"];
+  payments:session_id -> sessions:session_id [label="1 / 0..1"];
+  maintenance:charger_id -> chargers:charger_id [label="1 / 0..*"];
+  { rank=same; payments; maintenance; }
+  { rank=same; sessions; }
+  { rank=same; vehicles; chargers; tariffs; }
+  { rank=same; users; }
+  { rank=same; garages; roles; }
+}
