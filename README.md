@@ -2,9 +2,24 @@
 
 A database and web application for managing residential EV charging. CIU Database Management Systems and Programming II, CMPE344, Fall 2026–2027.
 
-[Original team GitHub repository](https://github.com/22322973/ev-charging-db)
+[Sign in on Railway](https://ev-charging-db-production.up.railway.app/login) · [Demo guide](DEMO_GUIDE.md) · [Team repository](https://github.com/22322973/ev-charging-db)
 
-The application manages garages, chargers, users and roles, vehicles, tariffs, charging sessions, demonstration payments, and maintenance. Admin and employee reports display live MySQL results. Customers see their own account and charging records. The project uses Python 3.12, Flask, PyMySQL, MySQL 8.4, Jinja, Bootstrap, and Chart.js.
+The application tracks residential chargers, vehicles, charging sessions, energy tariffs, payments and maintenance. It uses Python 3.12, Flask, PyMySQL, MySQL 8.4, Jinja, Bootstrap and Chart.js.
+
+## Online demonstration
+
+The Railway deployment is **live and read-only**. Look for **Read-only review** on the sign-in page. You can browse permitted records, filter lists and run reports where your role allows. The site blocks changes for every role, including Admin. Use the [local demo](#start-the-windows-demo) for exercises that change records.
+
+The team has created dedicated **Customer** and **Employee** demonstration accounts in the Railway database. Request access privately from the team. Live sign-in and role-specific checks for these accounts are still pending.
+
+| Role | What you can view on Railway |
+| --- | --- |
+| Admin | Network overview, operations, users, roles and reports |
+| Employee | Charging operations, vehicles, maintenance, tariffs, payments and reports |
+| Customer | Your own activity, vehicles, charging sessions and payments |
+| Technician | Technical overview, charger status and maintenance issues |
+
+The December 18, 2026 deployment checks confirmed the sign-in page, database health and a blocked edit route. See [deployment evidence](docs/DEPLOYMENT.md) and the [access matrix](docs/ACCESS_CONTROL.md) for the scope of these checks.
 
 ## Start the Windows demo
 
@@ -27,7 +42,7 @@ python -m venv .venv
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start_local.ps1 -MySqlDir 'C:\path\to\mysql-8.4.x-winx64' -OpenEdge
 ```
 
-The initializer generates local-only demo credentials in the ignored `.local-mysql/demo-users.json` file. The database runs on loopback port 43306 and uses `ev_charging_local`. See [database operations and prerequisites](docs/database-operations.md).
+The initializer creates synthetic records and stores local sign-in details in the ignored `.local-mysql/demo-users.json` file. Keep this file private and use it only on loopback. The database runs on loopback port 43306 and uses `ev_charging_local`. See [database operations and prerequisites](docs/database-operations.md).
 
 ## Configuration
 
@@ -47,6 +62,8 @@ The baseline SQL catalog and old CSV import are retained for academic review. Th
 
 ## Tests and evidence
 
+Run configuration tests without a database using `.\.venv\Scripts\python.exe -m pytest -q -m "not mysql"`. The full suite below creates and removes test records. Use only the isolated local setup above.
+
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r tests/requirements-browser.txt
 .\.venv\Scripts\python.exe -m pytest -q --browser
@@ -54,7 +71,7 @@ The baseline SQL catalog and old CSV import are retained for academic review. Th
 .\.venv\Scripts\python.exe -m scripts.export_report_evidence
 ```
 
-See [browser test commands](docs/TEST_EVIDENCE.md#reproduce-the-checks), [database execution evidence](docs/database-evidence.md), and [live report outputs](docs/report-evidence.md).
+See [browser test commands](docs/TEST_EVIDENCE.md#reproduce-the-checks), [database execution evidence](docs/database-evidence.md), and [local report outputs](docs/report-evidence.md).
 
 ## Project map
 
@@ -77,9 +94,9 @@ See [browser test commands](docs/TEST_EVIDENCE.md#reproduce-the-checks), [databa
 - [Read-only review of the existing Railway database](docs/DEPLOYMENT.md#read-only-review-of-the-original-database)
 - [Implementation and audit report](docs/IMPLEMENTATION_REPORT.md)
 
-The `improved-version` branch is based on the original team repository’s `main`. The shared Railway connection, migration approval, online release, and collaborator verification are pending.
+The team merged the application changes from `improved-version` into `main` in [PR #1](https://github.com/22322973/ev-charging-db/pull/1). Railway deployed [commit `6a7ce62`](https://github.com/22322973/ev-charging-db/commit/6a7ce62ef70ac2a42b2b2fef9aeabfc68d296f07) from `main`.
 
-The Office files are editable. To regenerate them from the current workspace evidence, install the document generation packages in the virtual environment and run the builders.
+The academic deliverables and checklist reflect an earlier project stage. Use the [current team roster](#contributors) and [deployment record](docs/DEPLOYMENT.md) for the latest names and release status. Review the roster and deployment text in the document generators before rebuilding the editable Office files.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install python-docx python-pptx Pillow
@@ -89,12 +106,12 @@ The Office files are editable. To regenerate them from the current workspace evi
 
 ## Contributors
 
-| Student number | Confirmed name | Existing source credit |
-| --- | --- | --- |
-| 22322973 | Mohamed Abdalrahman | Database schema, data, queries, stored programs |
-| 22306602 | Mohammed Essam | Backend, website, database and SQL files |
-| See academic report | FADHL AMEEN HASAN ALI AL-SHARIF | Contribution description pending confirmation |
-| [Student number] | [Team member] | [Contribution] |
-| [Student number] | [Team member] | [Contribution] |
+| Student ID | Name |
+| --- | --- |
+| 22115538 | Fadhl Alsharif |
+| 22322973 | Mohamed Abdalrahman |
+| 22306602 | Mohammed Essam Abdallah |
+| 22211842 | Salem Alawbathani |
+| 22213119 | Ahmad Haj Kasem |
 
-The instructor's brief gives conflicting maxima of four and five group members. Confirm the policy and replace or remove empty rows before submission. The source export included no project license. Third-party asset license notices are in [static/vendor](static/vendor/).
+The source export included no project license. Third-party asset license notices are in [static/vendor](static/vendor/).

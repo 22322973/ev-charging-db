@@ -1,18 +1,53 @@
-# Railway and GitHub deployment
+# Railway deployment
 
-Railway deployment is pending authorization and configuration. The existing Railway database and original team repository are the deployment targets. [Original team repository](https://github.com/22322973/ev-charging-db)
+[Sign in on Railway](https://ev-charging-db-production.up.railway.app/login) · [Health endpoint](https://ev-charging-db-production.up.railway.app/health) · [Team repository](https://github.com/22322973/ev-charging-db)
+
+The EV Charging Management System is deployed in the existing Railway project. **Production runs in read-only mode for every application role.** Use the [online walkthrough](../DEMO_GUIDE.md#railway-walkthrough) for presentations.
+
+## Release record
+
+| Item | Recorded deployment on December 18, 2026 |
+| --- | --- |
+| Railway target | `ev-charging` project, `production` environment, `ev-charging-db` web service |
+| GitHub source | [PR #1](https://github.com/22322973/ev-charging-db/pull/1) merged into `main`, deployed at [`6a7ce62`](https://github.com/22322973/ev-charging-db/commit/6a7ce62ef70ac2a42b2b2fef9aeabfc68d296f07) |
+| Runtime | Root [Dockerfile](../Dockerfile), Gunicorn on Railway's injected `PORT`, HTTP health check at `/health` |
+| Application settings | `APP_ENV=production`, `APP_READ_ONLY=1` |
+| Data | Existing MySQL service on the private network. The web release ran no migrations or seed scripts. |
+
+Railway tracks `main`. Changes pushed only to `improved-version` are available for review on GitHub. They do not update this production release.
+
+## Verification status
+
+| Evidence | Scope |
+| --- | --- |
+| Verified during deployment | Railway reported success. HTTPS sign-in rendered on desktop and mobile-sized Edge. The page displayed **Read-only review**. |
+| Verified public checks | `/health` returned HTTP 200 with `{"status":"ok"}`. Anonymous visits to `/dashboard` and `/reports` redirected to sign-in. A GET of `/garages/0/edit` returned HTTP 403 with the read-only message. |
+| Team confirmation | Dedicated Customer and Employee demonstration accounts have been created in the Railway database. Request access privately from the team. |
+| Pending verification on Railway | Successful sign-in, role-specific navigation, Customer record ownership, Employee reports and sign-out with the dedicated accounts. Authenticated Admin and Technician screens also remain unverified online. |
+| Verified locally | On December 18, 2026, all 32 tests passed with a disposable loopback MySQL 8.4 instance, including the three Edge tests. Separate read-only checks covered 12 routes per role with synthetic accounts. |
+
+The [health handler](../main.py) runs `SELECT 1` through the application connection and returns HTTP 503 on a MySQL error. A successful response establishes basic connectivity. Account access and report accuracy require separate checks.
+
+## Operating the read-only service
+
+- Keep `APP_READ_ONLY=1`. The application blocks edit routes and data changes and opens read-only MySQL sessions. The [access matrix](ACCESS_CONTROL.md) describes what each role can view.
+- Keep the database connection settings and signing key in Railway's private variables. Use the existing application schema and a restricted database account. Never share configuration screenshots, login details, database dumps or personal records in an issue or pull request.
+- Use the isolated [Windows demo](../README.md#start-the-windows-demo) for data-changing exercises. Point automated tests only at the disposable local schema. Do not initialize, seed or migrate the shared database during a demonstration.
+- For a future release, review the GitHub revision and all staged Railway changes before deployment. Keep migrations and changes to write access subject to separate owner approval and a tested recovery plan.
+
+[Railway MySQL](https://docs.railway.com/databases/mysql) · [Variables](https://docs.railway.com/variables) · [Health checks](https://docs.railway.com/deployments/healthchecks)
 
 ## Read-only review of the original database
 
-Obtain a dedicated account with `SELECT` and, where the owner approves, `SHOW VIEW` on the existing schema. Use the already-authorized Railway TCP proxy host and port or another private path approved by the database owner. An approved existing Admin or Employee application account allows the original records and reports to be verified through normal sign-in. [Railway MySQL connection options](https://docs.railway.com/databases/mysql)
+**Optional, owner-authorized review only.** This workflow connects a local preview to the shared database. Use a dedicated account with `SELECT` and, where the owner approves, `SHOW VIEW` on the existing schema. Use the already-authorized Railway TCP proxy host and port or another private path approved by the database owner. An approved existing Admin or Employee application account allows the original records and reports to be verified through normal sign-in. [Railway MySQL connection options](https://docs.railway.com/databases/mysql)
 
-Run the local credential prompt from the directory containing `main.py`. Password input is masked. The generated profile is restricted to the current Windows user and ignored by Git. Add `-IncludeAppLogin` only if you want to save the approved app login for automated verification. You can also sign in directly in the browser.
+Run the local credential prompt from the directory containing `main.py`. Password input is masked. The generated profile is restricted to the current Windows user and ignored by Git. Add `-IncludeAppLogin` only if you want to save the approved app login for automated verification. If you prefer to sign in directly in the browser, skip the `--verify-ui` command below.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\configure_railway_readonly.ps1
 ```
 
-The local review verifies MySQL TLS before authenticating. For a database that uses an owner-managed CA, obtain the trusted CA PEM from the owner. If a TCP proxy forwards a certificate named for the database, also obtain its expected certificate DNS name from the owner. The review uses that name for certificate verification. [Railway TCP proxy](https://docs.railway.com/networking/tcp-proxy) · [MySQL TLS verification](https://dev.mysql.com/doc/refman/8.4/en/using-encrypted-connections.html)
+The external proxy previously failed certificate verification. Stop if the client cannot verify the certificate chain and hostname before authentication. For a database that uses an owner-managed CA, obtain the trusted CA PEM from the owner. If a TCP proxy forwards a certificate named for the database, also obtain its expected certificate DNS name from the owner. The review uses that name for certificate verification. [Railway TCP proxy](https://docs.railway.com/networking/tcp-proxy) · [MySQL TLS verification](https://dev.mysql.com/doc/refman/8.4/en/using-encrypted-connections.html)
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.compare_railway_schema --railway
@@ -22,35 +57,10 @@ The local review verifies MySQL TLS before authenticating. For a database that u
 
 The last command serves [the read-only sign-in page](http://127.0.0.1:8051/login) in the foreground. Leave that terminal open while reviewing the app. The synthetic local app on port 8050 uses a separate connection profile and session cookie. The Railway preview uses read-only MySQL sessions, rejects editing routes, and uses SELECT for all reports. Automated verification reports page status and row counts, with actual records shown only in the authenticated app. Protect or remove unneeded credentials in the ignored profile after the review.
 
-On December 12, 2026, the local preview passed its connection and rendering checks over verified TLS against the synthetic MySQL 8.4.13 instance. All 32 tests passed, including three Edge browser tests and five preview-specific checks. The Railway profile has yet to be provided. An actual schema comparison, migration decision, and original-data verification depend on the authorized connection. [Read-only schema review](RAILWAY_SCHEMA_REVIEW.md)
-
-## Release preparation
-
-The `improved-version` branch starts from the original repository’s `main` and preserves its history. Review the diff and credential findings before publishing the branch or opening a pull request. Confirm the target Railway project, deployment environment, and authorized reviewers before release. Local backups, database files, and generated credentials belong outside the release. The original Git history contains a hardcoded Flask signing key and a populated database password in an old configuration template. The owners should rotate any exposed credentials still in use.
-
-## Web service
-
-1. After approval, attach a web service to the existing repository in the Railway environment that hosts the MySQL service. Set the root directory to the directory containing `Dockerfile`. Railway can use the container startup command. It launches Gunicorn on `0.0.0.0:$PORT`.
-2. Configure `/health` as the healthcheck path with a 30-second timeout in the service's deployment settings. Railway injects `PORT`. The route performs `SELECT 1` and returns HTTP 503 when MySQL is unavailable. Use the dashboard settings for new services with existing databases.
-3. Set `APP_ENV=production` and a new randomly generated `SECRET_KEY` of at least 32 characters. A staged read-only release can also set `APP_READ_ONLY=1` and use the read-only database account. After approval for write workflows, review the shared schema comparison and integrity migration first. Add these variables by referencing private values from the actual MySQL service. Keep the web service in the same Railway environment:
-
-   | Application variable | Value |
-   | --- | --- |
-   | `DB_HOST` | MySQL private service hostname, usually `${{MySQL.MYSQLHOST}}` |
-   | `DB_PORT` | MySQL internal port, usually `${{MySQL.MYSQLPORT}}` |
-   | `DB_NAME` | Existing database name, often `${{MySQL.MYSQLDATABASE}}` |
-   | `DB_USER` | Restricted application account approved by the database owner |
-   | `DB_PASSWORD` | Restricted account secret from Railway variables |
-   | `DB_SSL_CA` | Optional path to the trusted CA bundle for certificate and hostname verification |
-   | `DB_SSL_SERVER_NAME` | Owner-approved certificate name if it differs from the connection host; requires `DB_SSL_CA` |
-
-   The restricted account needs SELECT, INSERT, UPDATE, DELETE and EXECUTE on its project schema for the implemented workflows. The account used to review and apply schema migrations is separate.
-4. After read-only access has been authorized, run `python -m scripts.verify_connection` from the web service environment or an authorized network. It checks server version and object counts. Inspect the migration preflight and current function/trigger definitions with the database owner. Obtain separate approval for the database changes. Use reviewed migrations and an owner-approved rollback and backup plan.
-5. After deployment authorization, release the web service and add or confirm its HTTPS domain. Confirm a 200 response at `/health`, then use designated test accounts to verify sign-in, role-specific navigation, dashboard and reports. Run writes only on approved demonstration records. Record the URL, time, role, release revision and observed behavior in the academic report.
-
-[Railway MySQL](https://docs.railway.com/databases/mysql) · [Railway variables](https://docs.railway.com/variables) · [Railway healthchecks](https://docs.railway.com/deployments/healthchecks) · [Railway configuration migration](https://docs.railway.com/config-as-code)
+The earlier Railway Console comparison covered column metadata, view access and routine names. Full comparison of constraints and stored definitions remains pending. See the [schema review procedure](RAILWAY_SCHEMA_REVIEW.md) for the scope of future checks.
 
 ## Collaboration
 
-- **Railway.** The project owner uses Project Settings → Members to invite the confirmed teammates. Choose a role consistent with each member's duties and confirm invite acceptance. [Railway project members](https://docs.railway.com/projects/project-members)
-- **GitHub.** The repository owner uses repository Settings → Collaborators or Collaborators and teams to invite the confirmed GitHub accounts. Confirm acceptance. The owner can change visibility after publication approval and a successful secret review. Verify public accessibility in a signed-out browser and record the URL in the report. [GitHub collaboration](https://docs.github.com/en/repositories/creating-and-managing-repositories/access-to-repositories) · [GitHub visibility](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility)
+GitHub repository access, Railway project membership and application roles are separate. The team should confirm invitations through [Railway project members](https://docs.railway.com/projects/project-members) and [GitHub repository access](https://docs.github.com/en/repositories/creating-and-managing-repositories/access-to-repositories). Membership and acceptance have not been verified for every contributor.
+
+Keep backups, private settings and generated credentials outside Git. The repository owner should rotate any previously exposed secrets that remain in use. Rotation status is unconfirmed.
